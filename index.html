@@ -24,19 +24,19 @@
       </header>
       <div class="search-bar">
         <div class="search-container">
-          <input type="text" placeholder="Search note...." />
+          <input id="search-input" type="text" placeholder="Search note...." />
           <i class="fa fa-search"></i>
         </div>
 
         <div class="dropdown">
-          <button class="dropbtn">ALL <i class="fa fa-caret-down" aria-hidden="true"></i></button>
+          <button class="dropbtn" id="filter-btn"><span id="current-filter">ALL</span><i class="fa fa-caret-down" aria-hidden="true"></i></button>
           <div class="dropdown-content">
-            <a href="#" id="all">All</a>
+            <a href="#" id="all" class="active">All</a>
             <a href="#" id="complete">Complete</a>
             <a href="#" id="incomplete">Incomplete</a>
           </div>
         </div>
-        <div class="toggle-theme"><i class="fa fa-moon-o"></i></div>
+        <div class="toggle-theme"><i class="fa fa-moon-o"></i><i class="fa fa-sun-o"></i></div>
       </div>
       <div class="empty"> 
         <img src="empty-light.png" alt="empty" />
@@ -49,7 +49,7 @@
       <button class="show-modal"><i class="fa fa-plus" aria-hidden="true"></i></button>
       <div class="modal hidden">
         <h1>NEW NOTE</h1>
-        <input id="new-note" type="text" placeholder="Input your note....">
+        <input id="new-note" type="text" placeholder="Input your note...." autofocus>
         <div class="modal-buttons">   
           <button class="close-modal">CANCEL</button>
           <button class="add-task">APPLY</button>

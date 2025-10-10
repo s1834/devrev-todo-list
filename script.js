@@ -8,6 +8,11 @@ const newNote = document.getElementById("new-note");
 const addTaskBtn = document.querySelector(".add-task");
 const todoList = document.querySelector(".todo-list");
 const empty = document.querySelector(".empty");
+const dropdownContent = document.querySelector(".dropdown-content");
+const filterBtn = document.getElementById("filter-btn");
+const currentFilter = document.getElementById("current-filter");
+const searchInput = document.getElementById("search-input");
+const themeToggleBtn = document.querySelector(".toggle-theme");
 
 const modalTitle = modal.querySelector("h1");
 let editMode = false;
@@ -17,6 +22,8 @@ let editTaskId = null;
 const openModal = function () {
   modal.classList.remove("hidden");
   overlay.classList.remove("hidden");
+
+  newNote.focus();
 };
 
 const closeModal = function () {
@@ -24,10 +31,12 @@ const closeModal = function () {
   overlay.classList.add("hidden");
 };
 
+// Filters
+
 // Task Functions
-const renderTask = function () {
+const renderTask = function (filterTasks = null) {
   //   console.log("Rendering tasks");
-  const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+  const tasks = filterTasks || JSON.parse(localStorage.getItem("tasks")) || [];
   todoList.innerHTML = "";
 
   if (tasks.length > 0) {
@@ -130,6 +139,26 @@ const toggleTask = function (id) {
   }
 };
 
+searchInput.addEventListener("input", function (e) {
+  const searchTerm = e.target.value.trim().toLowerCase();
+  // console.log("Searching for:", searchTerm);
+
+  const allTasks = (function () {
+    const tasksJSON = localStorage.getItem("tasks");
+    if (tasksJSON !== null) {
+      return JSON.parse(tasksJSON);
+    } else {
+      return [];
+    }
+  })();
+
+  const filteredTasks = allTasks.filter((task) => {
+    return task.text.toLowerCase().includes(searchTerm);
+  });
+
+  renderTask(filteredTasks);
+});
+
 // Event Listeners
 btnOpenModal.addEventListener("click", openModal);
 
@@ -144,11 +173,45 @@ document.addEventListener("keydown", function (e) {
 
 addTaskBtn.addEventListener("click", addTask);
 
+dropdownContent.addEventListener("click", function (e) {
+  currentFilter.textContent = e.target.textContent.toUpperCase();
+
+  const filterLinks = dropdownContent.querySelectorAll("a");
+  filterLinks.forEach((link) => link.classList.remove("active"));
+  e.target.classList.add("active");
+
+  switch (e.target.id) {
+    case "complete":
+      renderTask(
+        JSON.parse(localStorage.getItem("tasks")).filter(
+          (task) => task.completed
+        )
+      );
+      break;
+
+    case "incomplete":
+      renderTask(
+        JSON.parse(localStorage.getItem("tasks")).filter(
+          (task) => !task.completed
+        )
+      );
+      break;
+
+    case "all":
+    default:
+      renderTask();
+      break;
+  }
+});
+
 todoList.addEventListener("click", function (e) {
   const id = parseInt(e.target.id.split("-")[1], 10);
   if (e.target.classList.contains("delete")) deleteTask(id);
   else if (e.target.classList.contains("edit")) editTask(id);
   else if (e.target.type === "checkbox") toggleTask(id);
 });
+themeToggleBtn.addEventListener("click", function () {
+  document.body.classList.toggle("dark-mode");
+});
 
-document.addEventListener("DOMContentLoaded", renderTask);
+document.addEventListener("DOMContentLoaded", renderTask());
